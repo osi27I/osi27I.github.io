@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBADA | Computer Science (AI) student</title>
+<meta name="description" content="Portfolio of Obada, a Computer Science (Artificial Intelligence) student at APU Malaysia working on computer vision projects.">
+<meta name="theme-color" content="#110c0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23110c0d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ff5e3a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- Theme: change the main colour here ---------- */
+:root {
+  --accent: #ff5e3a;
+  --accent-rgb: 255, 94, 58;      /* same colour as --accent, as r, g, b */
+  --accent-soft: #ff9a7d;
+  --bg: #110c0d;
+  --surface: #1b1415;
+  --line: #3a2b2b;
+  --text: #f8efec;
+  --muted: #bda9a4;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 56px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 1.0625rem/1.6 var(--body); -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--bg); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
+
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 20; background: var(--accent); color: var(--bg); padding: 10px 16px; }
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(17, 12, 13, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.nav-name { font: 700 1.1rem var(--display); text-decoration: none; }
+.nav ul { display: flex; gap: clamp(0px, 2vw, 20px); }
+.nav li a {
+  display: block; padding: 12px 8px; color: var(--muted); text-decoration: none;
+  font-size: .97rem; font-weight: 500; transition: color .2s;
+}
+.nav li a:hover { color: var(--accent-soft); }
+
+/* ---------- Hero ---------- */
+.hero { min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-block: 40px 56px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+h1 { font-size: clamp(4rem, 8.5vw, 7.5rem); font-weight: 800; line-height: .88; letter-spacing: -.015em; }
+h1 span { display: block; }
+.role { margin-top: 28px; font: 500 clamp(1.2rem, 1.9vw, 1.6rem)/1.25 var(--display); color: var(--accent); text-wrap: balance; }
+.intro { margin-top: 18px; max-width: 54ch; color: var(--muted); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 12px;
+  font-weight: 600; text-decoration: none; border: 1px solid var(--line);
+  transition: background .2s, border-color .2s, color .2s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent-soft); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a0905; }
+.btn.primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: #1a0905; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px 40px; margin-top: clamp(40px, 7vh, 72px); padding-top: 22px; border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: .95rem; }
+.facts dd { font-weight: 600; }
+
+/* Hand landmark figure */
+.hand { margin: 0; max-width: 430px; width: 100%; justify-self: center; }
+.hand svg, .visual svg { display: block; width: 100%; height: auto; }
+.bone { stroke: rgba(var(--accent-rgb), .55); stroke-width: 3; stroke-linecap: round; }
+.joint { fill: var(--accent); }
+.joint.tip { fill: var(--text); }
+.box { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
+.tag-bg { fill: var(--accent); }
+.tag { fill: #1a0905; font: 800 22px var(--display); text-anchor: middle; }
+.hand figcaption { display: flex; align-items: center; gap: 16px; margin-top: 16px; color: var(--muted); font-size: .95rem; line-height: 1.4; }
+.letters { display: flex; gap: 6px; flex: none; }
+.letters button {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); font: 700 1.05rem var(--display); cursor: pointer; transition: border-color .2s, background .2s, color .2s;
+}
+.letters button:hover { border-color: var(--accent); }
+.letters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a0905; }
+
+/* ---------- Sections ---------- */
+section { padding-block: clamp(64px, 10vw, 120px); }
+h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-bottom: clamp(28px, 4vw, 52px); }
+
+.skill-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 12px 40px; padding-block: 24px; border-top: 1px solid var(--line); }
+.skill-row h3 { font-size: 1.15rem; font-weight: 700; line-height: 1.5; color: var(--accent-soft); }
+.skill-row ul { display: flex; flex-wrap: wrap; gap: 4px 32px; font: 500 clamp(1.15rem, 1.9vw, 1.5rem)/1.35 var(--display); }
+.skill-row li { transition: color .2s; }
+.skill-row li:hover { color: var(--accent); }
+
+.cert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 32px; align-items: center; padding-block: 24px; border-top: 1px solid var(--line); }
+.cert h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 700; line-height: 1.25; }
+.cert p { color: var(--muted); }
+.cert .status { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); }
+.status::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent); }
+.status.progress::before { background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
+
+/* ---------- Project cards ---------- */
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card {
+  display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; overflow: hidden; transition: border-color .3s;
+}
+/* Light on the border (the script moves it while the cursor moves), and a glow that follows the cursor */
+.card { position: relative; }
+.card::before, .card::after { content: ""; position: absolute; inset: 0; border-radius: 19px; pointer-events: none; z-index: 2; transition: opacity .35s; }
+.card::before {
+  padding: 2px; opacity: .55;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 62%, rgba(var(--accent-rgb), .5) 76%, var(--accent) 88%, #ffe3da 95%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.card::after { opacity: 0; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), .17), transparent 70%); }
+.card:hover::before, .card:focus-within::before, .card:hover::after { opacity: 1; }
+.js .card.reveal.tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out; }
+.card .visual svg { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .25s ease-out; }
+/* The pictures move while the cursor is on the card */
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 2.2s ease-in-out infinite alternate; animation-play-state: paused; }
+.sway.s1 { animation-duration: 1.7s; } .sway.s2 { animation-duration: 2.6s; }
+.runner { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: .035 .215; opacity: 0; transition: opacity .3s; animation: run 7s linear infinite; animation-play-state: paused; }
+.card:hover .sway, .card:hover .runner, .card:focus-within .sway, .card:focus-within .runner { animation-play-state: running; }
+.card:hover .runner, .card:focus-within .runner { opacity: 1; }
+@keyframes sway { from { transform: rotate(0deg); } 35% { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+@keyframes run { to { stroke-dashoffset: -1; } }
+.visual { display: grid; place-items: center; height: 250px; background: #150f10; overflow: hidden; }
+.visual svg { width: 100%; height: 100%; }
+.card-body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 3vw, 34px); }
+.card h3 { font-size: clamp(1.55rem, 2.6vw, 2.1rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; }
+.card p { margin-top: 14px; color: var(--muted); text-wrap: pretty; }
+.tech { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px 26px; }
+.tech li { padding: 4px 11px; border-radius: 7px; background: rgba(var(--accent-rgb), .12); color: var(--accent-soft); font-size: .92rem; font-weight: 500; }
+.card-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.card-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }   /* makes the whole card clickable */
+.card-foot .card-link:not(.card-open) { position: relative; z-index: 3; }
+.card-link { padding-block: 8px; font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.card-link:hover { color: var(--accent-soft); }
+/* First card is full width. A last card that would sit alone also fills its row. */
+@media (min-width: 800px) {
+  .card:first-child, .card:last-child:nth-child(even) { grid-column: 1 / -1; flex-direction: row; }
+  .card:first-child .visual, .card:last-child:nth-child(even) .visual { flex: 1 1 50%; height: auto; min-height: 380px; }
+  .card:first-child .card-body, .card:last-child:nth-child(even) .card-body { flex: 1 1 50%; justify-content: center; }
+  .card:first-child .card-foot, .card:last-child:nth-child(even) .card-foot { margin-top: 0; }
+}
+.route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.trail { stroke: rgba(var(--accent-rgb), .14); stroke-width: 1.5; }
+.city { fill: var(--text); }
+.cursor { fill: var(--accent); animation: blink 1.1s steps(1) infinite; }
+.term { fill: var(--accent-soft); font: 20px Consolas, "Courier New", monospace; }
+.initial { fill: var(--accent); font: 800 150px var(--display); text-anchor: middle; }
+.js .card .route { stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s .3s ease-in-out; }
+.js .card.in .route { stroke-dashoffset: 0; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- Project page ---------- */
+[hidden] { display: none !important; }
+.project-page { padding-block: 32px 96px; animation: arrive .6s cubic-bezier(.2, .7, .2, 1); }
+@keyframes arrive { from { opacity: 0; transform: translateY(24px); } }
+.project-page h1 { margin-block: 14px 30px; font-size: clamp(2.3rem, 5.6vw, 4.6rem); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+.project-page h1:focus { outline: none; }
+.back { display: inline-block; padding-block: 10px; color: var(--muted); font-weight: 600; text-underline-offset: 6px; text-decoration-color: var(--accent); }
+.back:hover { color: var(--accent-soft); }
+.stage { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #150f10; }
+.live { position: relative; height: clamp(340px, 58vh, 560px); }
+.live > canvas, .live > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.live-bar p { flex: 1 1 280px; }
+.live-bar .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.small-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 600 .97rem var(--body); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.small-btn:hover { border-color: var(--accent); }
+.small-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a0905; }
+.readout { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.about { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 88px); margin-top: clamp(36px, 5vw, 60px); }
+.about h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-bottom: 16px; }
+.summary p { max-width: 62ch; font-size: 1.12rem; text-wrap: pretty; }
+.summary p + p { margin-top: 1em; }
+.details > div { padding-block: 14px; border-top: 1px solid var(--line); }
+.details dt { color: var(--muted); font-size: .95rem; }
+.details dd { font-weight: 600; }
+.details .tech { margin-block: 8px 4px; }
+.next { margin-top: clamp(48px, 7vw, 88px); padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); }
+.next a { display: block; width: fit-content; color: var(--text); font: 700 clamp(1.4rem, 3vw, 2.2rem)/1.3 var(--display); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.next a:hover { color: var(--accent-soft); }
+.terminal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); height: 100%; }
+.terminal > svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.screen { display: flex; flex-direction: column; min-height: 0; padding: 24px; border-left: 1px solid var(--line); font: 1rem/1.6 Consolas, "Courier New", monospace; color: var(--accent-soft); cursor: text; }
+.log { flex: 1; min-height: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .you { color: var(--text); }
+.screen form { display: flex; gap: 10px; padding-top: 12px; }
+.screen input { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 1rem; caret-color: var(--accent); }
+.screen input::placeholder { color: var(--muted); opacity: 1; }
+.screen input:focus { outline: none; border-color: var(--accent); }
+.screen label { align-self: center; }
+@media (max-width: 799px) {
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .terminal { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34% minmax(0, 1fr); }
+  .screen { border-left: 0; border-top: 1px solid var(--line); padding: 16px 20px; }
+  .live { height: 440px; }
+}
+
+/* ---------- Contact ---------- */
+.contact { padding-bottom: 56px; }
+.contact p { max-width: 52ch; color: var(--muted); font-size: 1.15rem; }
+.email {
+  display: inline-block; margin-block: 28px 34px; font: 700 clamp(1.4rem, 4vw, 3rem)/1.15 var(--display); letter-spacing: -.025em;
+  color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .18em; text-decoration-color: rgba(var(--accent-rgb), .4);
+  transition: text-decoration-color .2s; overflow-wrap: anywhere;
+}
+.email:hover { text-decoration-color: var(--accent); }
+.contact .actions { margin-top: 0; }
+
+/* ---------- Scroll reveal ---------- */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .8s cubic-bezier(.2, .7, .2, 1), border-color .3s; transition-delay: var(--d, 0ms), var(--d, 0ms), 0ms; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 799px) {
+  .hero { padding-top: 48px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  h1 { font-size: clamp(3rem, 18vw, 7rem); }
+  .hand { max-width: 340px; }
+  .skill-row { grid-template-columns: minmax(0, 1fr); }
+  .projects { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .nav-name { display: none; }
+  .nav ul { width: 100%; justify-content: space-between; margin-inline: -8px; }
+  .cert { grid-template-columns: minmax(0, 1fr); }
+  .cert .status { grid-column: 1; grid-row: auto; margin-top: 6px; }
+  .visual { height: 220px; }
+}
+/* .still is set by the script when animations are off */
+html.still { scroll-behavior: auto; }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+.motion {
+  position: fixed; right: 16px; bottom: 16px; z-index: 10; min-height: 44px; padding: 0 16px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 .95rem var(--body); cursor: pointer;
+}
+.motion:hover { border-color: var(--accent); }
+.motion[hidden] { display: none; }
+</style>
+</head>
+
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-name" href="#top" id="nav-name"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#certificates">Certificates</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div id="home">
+  <div class="hero wrap" id="top">
+    <div class="hero-grid">
+      <div>
+        <h1 id="name"></h1>
+        <p class="role" id="role"></p>
+        <p class="intro" id="intro"></p>
+        <div class="actions">
+          <a class="btn primary" href="#projects">See my projects</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <figure class="hand">
+        <svg id="hand" viewBox="0 -12 400 452" role="img" aria-label="Animated hand drawn as 21 connected landmark points"></svg>
+        <figcaption>
+          <span class="letters" id="letters" role="group" aria-label="Choose a hand sign"></span>
+          <span>The 21 hand landmarks behind my sign recognizer. Pick a letter.</span>
+        </figcaption>
+      </figure>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </div>
+
+  <section class="wrap" id="skills"><h2 class="reveal">Skills</h2><div id="skills-list"></div></section>
+  <section class="wrap" id="certificates"><h2 class="reveal">Certificates</h2><div id="cert-list"></div></section>
+  <section class="wrap" id="projects"><h2 class="reveal">Projects</h2><div class="projects" id="project-list"></div></section>
+
+  <section class="wrap contact" id="contact">
+    <h2 class="reveal" id="contact-heading"></h2>
+    <p class="reveal" id="contact-text"></p>
+    <a class="email reveal" id="email"></a>
+    <div class="actions reveal" id="links"></div>
+  </section>
+</div>
+<article class="project-page wrap" id="project-page" hidden></article>
+</main>
+<button class="motion" id="motion" type="button" hidden></button>
+<noscript><p style="padding:24px">This page needs JavaScript turned on to show its content.</p></noscript>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  MY CONTENT: EDIT HERE                                       ║
+   ║  Everything shown on the page comes from this section.       ║
+   ║  Keep the quotes and commas. To add a project, copy one      ║
+   ║  { ... }, block in "projects", paste it and change the text. ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+const DATA = {
+  name: "OBADA",
+  role: "Computer Science (AI) student, aiming for a computer vision / AI internship",
+  intro: "I'm in my second year at Asia Pacific University in Malaysia. I like building things that see and respond.",
+
+  // Small row of facts under the headline
+  facts: [
+    { label: "Degree",     value: "BSc (Hons) Computer Science (Artificial Intelligence)" },
+    { label: "University", value: "Asia Pacific University (APU), Malaysia" },
+    { label: "Graduating", value: "2028" },
+  ],
+
+  skills: [
+    { group: "Languages",         items: ["Python", "Java", "C++", "C#", "SQL", "JavaScript", "NASM Assembly"] },
+    { group: "AI and vision",     items: ["OpenCV", "MediaPipe", "scikit-learn"] },
+    { group: "Web",               items: ["HTML", "CSS", "ASP.NET"] },
+    { group: "Tools",             items: ["Git", "VS Code", "Claude Code", "Google Colab", "Cisco Packet Tracer"] },
+  ],
+
+  // status: a year such as "2026", or "In progress"
+  certificates: [
+    { title: "Introduction to Artificial Intelligence",        issuer: "IBM (Coursera)",    status: "2026" },
+    { title: "Google Data Analytics Professional Certificate", issuer: "Google (Coursera)", status: "Completed" },
+    { title: "IBM Generative AI Engineering Specialization",   issuer: "IBM (Coursera)",    status: "Completed" },
+  ],
+
+  // The first project gets the large card.
+  // visual (optional): "hand", "route" or "terminal". Leave it out to show the project's first letter.
+  // start / finish: shown on the project's own page, e.g. "March 2026". Empty shows a dash.
+  // summary: the text on the project's own page. While it is empty, the description is shown.
+  //          For several paragraphs, put \n\n between them.
+  projects: [
+    {
+      title: "BIM Sign Recognizer",
+      description: "A webcam tool that collects hand landmark data with MediaPipe and recognises the Malaysian Sign Language letters A, B and L live with a trained classifier. Left and right hands are normalised, so either one works.",
+      tech: ["Python", "OpenCV", "MediaPipe", "scikit-learn"],
+      link: "https://github.com/osi27I",
+      linkText: "Visit my GitHub",
+      visual: "hand",
+      start: "",
+      finish: "",
+      summary: "",
+    },
+    {
+      title: "Ant Colony Optimization",
+      description: "Solves the Travelling Salesman Problem (TSP) with ACO in Google Colab, running and comparing multiple parameter experiments on a fixed city layout.",
+      tech: ["Python", "Google Colab"],
+      link: "https://github.com/osi27I",
+      linkText: "Visit my GitHub",
+      visual: "route",
+      start: "",
+      finish: "",
+      summary: "",
+    },
+    {
+      title: "Rose Terminal",
+      description: "A retro-terminal AI chatbot web page for my personal assistant \"Rose\", powered by Gemini's free API.",
+      tech: ["HTML", "CSS", "JavaScript", "Gemini API"],
+      link: "https://github.com/osi27I/rose-terminal",
+      linkText: "View the code",
+      visual: "terminal",
+      start: "",
+      finish: "",
+      summary: "",
+    },
+  ],
+
+  contact: {
+    heading: "Get in touch",
+    text: "Want to ask about a project or just say hello? Send me an email.",
+    email: "osi27ahmer@gmail.com",
+    links: [
+      { label: "GitHub",   url: "https://github.com/osi27I" },
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/obada-alahmar-98a047373" },
+    ],
+  },
+};
+/* ═══════════════ END OF MY CONTENT. Page code below. ═══════════════ */
+
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const each = (list, fn) => (list || []).map(fn).join("");
+
+/* ---------- Animations on or off ----------
+   Follows the visitor's system setting. If their system has animations turned off,
+   a small button lets them turn the page's animations on, and the choice is remembered. */
+const systemReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let motionChoice = null;
+try { motionChoice = localStorage.getItem("motion"); } catch {}
+const reduceMotion = systemReduced && motionChoice !== "on";
+document.documentElement.classList.toggle("still", reduceMotion);
+$("motion").hidden = !systemReduced;
+$("motion").textContent = reduceMotion ? "Turn on animations" : "Turn off animations";
+$("motion").addEventListener("click", () => {
+  try { localStorage.setItem("motion", reduceMotion ? "on" : "off"); } catch {}
+  location.reload();
+});
+
+const accentRGB = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim();
+
+/* ---------- Hand landmarks (MediaPipe order: wrist, thumb, index, middle, ring, pinky) ---------- */
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const TIPS = [4, 8, 12, 16, 20];
+const FIST = { middle: [[.47,.53],[.47,.41],[.48,.53],[.48,.63]], ring: [[.58,.55],[.585,.43],[.58,.545],[.575,.64]], pinky: [[.68,.6],[.69,.49],[.675,.58],[.665,.66]] };
+const POSES = {
+  A: [[.5,.95], [.37,.86],[.28,.74],[.26,.6],[.275,.47], [.36,.56],[.35,.44],[.375,.54],[.385,.63], ...FIST.middle, ...FIST.ring, ...FIST.pinky],
+  B: [[.5,.95], [.39,.86],[.33,.76],[.4,.69],[.5,.67], [.36,.56],[.35,.38],[.35,.27],[.355,.17], [.47,.53],[.47,.33],[.47,.2],[.47,.09], [.58,.55],[.585,.36],[.585,.24],[.58,.14], [.68,.6],[.7,.45],[.705,.36],[.7,.28]],
+  L: [[.5,.95], [.38,.87],[.27,.78],[.15,.73],[.04,.7], [.36,.56],[.345,.38],[.34,.26],[.335,.15], ...FIST.middle, ...FIST.ring, ...FIST.pinky],
+};
+const toSvg = ([x, y]) => [40 + x * 430, 20 + y * 410];
+const boneLines = pts => BONES.map(([a, b]) => `<line class="bone" x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}"/>`).join("");
+const jointDots = pts => pts.map((p, i) => `<circle class="joint${TIPS.includes(i) ? " tip" : ""}" cx="${p[0]}" cy="${p[1]}" r="${TIPS.includes(i) ? 7 : 5.5}"/>`).join("");
+
+/* Draws a hand into an <svg>; used by the headline and the hand project page */
+function handRig(svg) {
+  const start = POSES.L.map(toSvg);
+  svg.innerHTML = boneLines(start) + jointDots(start) + `<path class="box"/><rect class="tag-bg" width="38" height="32" rx="7"/><text class="tag"></text>`;
+  const lines = svg.querySelectorAll("line"), dots = svg.querySelectorAll("circle");
+  const box = svg.querySelector(".box"), tagBg = svg.querySelector(".tag-bg"), tag = svg.querySelector(".tag");
+  return (points, boxPoints, label, frame) => {
+    lines.forEach((ln, i) => {
+      const [a, b] = BONES[i];
+      ln.setAttribute("x1", points[a][0]); ln.setAttribute("y1", points[a][1]);
+      ln.setAttribute("x2", points[b][0]); ln.setAttribute("y2", points[b][1]);
+    });
+    dots.forEach((d, i) => { d.setAttribute("cx", points[i][0]); d.setAttribute("cy", points[i][1]); });
+    const xs = boxPoints.map(p => p[0]), ys = boxPoints.map(p => p[1]), pad = 24, k = 26;
+    const l = Math.min(...xs) - pad, r = Math.max(...xs) + pad, u = Math.min(...ys) - pad, d = Math.max(...ys) + pad - 4;
+    box.setAttribute("d", `M${l} ${u + k}V${u}H${l + k}M${r - k} ${u}H${r}V${u + k}M${r} ${d - k}V${d}H${r - k}M${l + k} ${d}H${l}V${d - k}`);
+    let tx = r - 38, ty = u - 40;
+    if (frame) { tx = Math.max(8, Math.min(frame[0] - 46, tx)); ty = Math.max(8, Math.min(frame[1] - 40, ty)); }   // keep the letter in view
+    tagBg.setAttribute("x", tx); tagBg.setAttribute("y", ty);
+    tag.setAttribute("x", tx + 19); tag.setAttribute("y", ty + 24);
+    if (tag.textContent !== label) tag.textContent = label;
+  };
+}
+
+/* ---------- Project card pictures ---------- */
+const ROSE = ["..###..", ".#####.", "##.#.##", "##..###", ".#####.", "..###..", "...+...", ".+.+...", "..++.+.", "...++..", "...+..."];
+const roseRects = () => ROSE.flatMap((row, y) => [...row].map((ch, x) => ch === "." ? "" : `<rect x="${x * 17}" y="${y * 17}" width="15" height="15" fill="${ch === "#" ? "var(--accent)" : "var(--muted)"}"/>`)).join("");
+const VISUALS = {
+  hand() {
+    const letters = Object.keys(POSES);
+    return `<svg viewBox="0 0 850 500" aria-hidden="true">${letters.map((k, i) => {
+      const pts = POSES[k].map(toSvg);
+      return `<g transform="translate(${[-120, 120, 480][i]} 35)"><g class="sway s${i}">${boneLines(pts)}${jointDots(pts)}</g></g>`;
+    }).join("")}</svg>`;
+  },
+  route() {
+    const c = [[70,120],[150,55],[235,100],[315,40],[420,70],[505,45],[535,130],[450,165],[500,230],[385,215],[300,170],[270,245],[165,225],[85,200]];
+    const trails = c.flatMap((a, i) => c.slice(i + 1).map(b => `<line class="trail" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)).join("");
+    return `<svg viewBox="0 0 600 290" aria-hidden="true">${trails}${["route", "runner"].map(k => `<path class="${k}" pathLength="1" d="M${c.map(p => p.join(" ")).join("L")}Z"/>`).join("")}${c.map(p => `<circle class="city" cx="${p[0]}" cy="${p[1]}" r="6"/>`).join("")}</svg>`;
+  },
+  terminal() {
+    return `<svg viewBox="0 0 600 290" aria-hidden="true"><g transform="translate(90 52)"><g class="sway">${roseRects()}</g></g><text class="term" x="275" y="140">rose terminal</text><text class="term" x="275" y="178">&gt;</text><rect class="cursor" x="297" y="161" width="12" height="21"/></svg>`;
+  },
+  initial: title => `<svg viewBox="0 0 600 290" aria-hidden="true"><text class="initial" x="300" y="197">${esc([...String(title || "")][0])}</text></svg>`,
+};
+
+/* ---------- Put the content on the page ---------- */
+$("nav-name").textContent = DATA.name;
+$("name").innerHTML = DATA.name.split(" ").map(w => `<span>${esc(w)}</span>`).join(" ");
+$("role").textContent = DATA.role;
+$("intro").textContent = DATA.intro;
+$("facts").innerHTML = each(DATA.facts, f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`);
+
+$("skills-list").innerHTML = each(DATA.skills, s =>
+  `<div class="skill-row reveal"><h3>${esc(s.group)}</h3><ul>${each(s.items, i => `<li>${esc(i)}</li>`)}</ul></div>`);
+
+$("cert-list").innerHTML = each(DATA.certificates, c =>
+  `<div class="cert reveal"><h3>${esc(c.title)}</h3><p>${esc(c.issuer)}</p><span class="status${/progress/i.test(c.status) ? " progress" : ""}">${esc(c.status)}</span></div>`);
+
+const slugs = DATA.projects.map((p, i) => String(p.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || String(i + 1));
+const projectLink = (p, cls) => p.link ? `<a class="${cls}" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc((p.linkText || "View project") + ": " + p.title)}">${esc(p.linkText || "View project")}</a>` : "";
+
+$("project-list").innerHTML = each(DATA.projects, (p, i) => `
+  <article class="card reveal" style="--d:${(i % 2) * 90}ms">
+    <div class="visual">${(Object.hasOwn(VISUALS, p.visual || "") ? VISUALS[p.visual] : VISUALS.initial)(p.title)}</div>
+    <div class="card-body">
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.description)}</p>
+      <ul class="tech">${each(p.tech, t => `<li>${esc(t)}</li>`)}</ul>
+      <div class="card-foot">
+        <a class="card-link card-open" href="#project/${slugs[i]}" aria-label="Open project: ${esc(p.title)}">Open project</a>
+        ${projectLink(p, "card-link")}
+      </div>
+    </div>
+  </article>`);
+
+$("contact-heading").textContent = DATA.contact.heading;
+$("contact-text").textContent = DATA.contact.text;
+$("email").textContent = DATA.contact.email;
+$("email").href = "mailto:" + DATA.contact.email;
+$("links").innerHTML = each(DATA.contact.links, l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`);
+
+/* ---------- Scroll reveal ---------- */
+if ("IntersectionObserver" in window && !reduceMotion) {
+  document.documentElement.classList.add("js");
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => seen.observe(el));
+}
+
+/* ---------- Hero hand: morphs between the letters ---------- */
+(() => {
+  const svg = $("hand"), letters = Object.keys(POSES);
+  let letter = "L", auto = !reduceMotion, lastChange = 0, visible = true;
+  let pts = POSES[letter].map(toSvg);
+  const render = handRig(svg);
+
+  $("letters").innerHTML = letters.map(l => `<button type="button" data-l="${l}">${l}</button>`).join("");
+  const choose = l => {
+    letter = l;
+    $("letters").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+  };
+  $("letters").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    auto = false;               // a click stops the automatic cycle
+    choose(b.dataset.l);
+    if (reduceMotion) draw(0);
+  });
+
+  function draw(t) {
+    const goal = POSES[letter].map(toSvg), ease = reduceMotion ? 1 : .085;
+    pts = pts.map((p, i) => [p[0] + (goal[i][0] - p[0]) * ease, p[1] + (goal[i][1] - p[1]) * ease]);
+    const w = pts.map((p, i) => reduceMotion ? p : [p[0] + Math.sin(t / 900 + i) * 1.8, p[1] + Math.cos(t / 1100 + i * 1.7) * 1.8]);
+    render(w, pts, letter);
+  }
+  function loop(t) {
+    if (visible) {
+      if (auto && t - lastChange > 3200) {
+        if (lastChange) choose(letters[(letters.indexOf(letter) + 1) % letters.length]);
+        lastChange = t;
+      }
+      draw(t);
+    }
+    requestAnimationFrame(loop);
+  }
+  choose(letter); draw(0);
+  if (!reduceMotion) {
+    if ("IntersectionObserver" in window) new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe(svg);
+    requestAnimationFrame(loop);
+  }
+})();
+
+/* ---------- Project cards react to the cursor ---------- */
+const LIGHT_SPEED = 35;   // border light, in degrees per second (360 is one full lap)
+document.querySelectorAll(".card").forEach(card => {
+  // The light moves only while the cursor is moving on the card, then glides to a stop
+  let angle = 0, speed = 0, lastMove = 0, lastFrame = 0, running = false;
+  const glide = t => {
+    const dt = Math.min(50, t - lastFrame) / 1000; lastFrame = t;
+    const goal = performance.now() - lastMove < 150 ? LIGHT_SPEED : 0;
+    speed += (goal - speed) * Math.min(1, dt * 5);
+    angle = (angle + speed * dt) % 360;
+    card.style.setProperty("--angle", angle.toFixed(2) + "deg");
+    running = goal > 0 || speed > .5;
+    if (running) requestAnimationFrame(glide); else speed = 0;
+  };
+  card.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    if (!reduceMotion) {
+      lastMove = performance.now();
+      if (!running) { running = true; lastFrame = lastMove; requestAnimationFrame(glide); }
+    }
+    const b = card.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    const set = (k, v) => card.style.setProperty(k, v);
+    set("--mx", x * 100 + "%"); set("--my", y * 100 + "%");
+    if (reduceMotion) return;
+    set("--ry", (x - .5) * 5 + "deg"); set("--rx", (.5 - y) * 5 + "deg");
+    set("--px", (x - .5) * 22 + "px"); set("--py", (y - .5) * 16 + "px");
+    card.classList.add("tilt");
+  });
+  card.addEventListener("pointerleave", () => {
+    lastMove = 0;
+    card.classList.remove("tilt");
+    ["--px", "--py"].forEach(k => card.style.removeProperty(k));
+  });
+});
+
+/* ---------- Live demos on the project pages ----------
+   Each one gets (live, bar, project): live is the picture area, bar is the strip of
+   controls under it. It returns a function that stops it when the page is left. */
+const animate = fn => {
+  if (reduceMotion) { fn(0); return () => {}; }
+  let id = requestAnimationFrame(function f(t) { fn(t); id = requestAnimationFrame(f); });
+  return () => cancelAnimationFrame(id);
+};
+function fitCanvas(live, onSize) {
+  const canvas = live.appendChild(document.createElement("canvas")), ctx = canvas.getContext("2d");
+  canvas.setAttribute("aria-hidden", "true");
+  let last = "";
+  const size = () => {
+    const q = Math.min(devicePixelRatio || 1, 2), W = live.clientWidth, H = live.clientHeight;
+    if (!W || !H || last === W + "x" + H) return;
+    last = W + "x" + H;
+    canvas.width = W * q; canvas.height = H * q; ctx.setTransform(q, 0, 0, q, 0, 0);
+    onSize(W, H);
+  };
+  const ro = new ResizeObserver(size);
+  return { ctx, start() { size(); ro.observe(live); }, stop() { ro.disconnect(); } };
+}
+
+const DEMOS = {
+  /* A hand that follows the cursor, with the three letters and a mirror button */
+  hand(live, bar) {
+    const VH = 520, SIZE = .8;
+    const FOLLOW = 450;    // how lazily the hand follows, in milliseconds (higher is slower)
+    let VW = 900;          // the width follows the shape of the picture area, so the hand stays large on phones
+    live.innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Hand made of 21 landmark points that follows the cursor"></svg>`;
+    bar.innerHTML = `<div class="controls">${Object.keys(POSES).map(l => `<button class="small-btn" type="button" data-l="${l}">${l}</button>`).join("")}<button class="small-btn" type="button" data-mirror aria-pressed="false">Mirror hand</button></div>
+      <p>Move over the picture and the hand follows. Mirror it and the letter stays the same: that is what left/right normalisation is for.</p>`;
+    const svg = live.firstChild, render = handRig(svg);
+    let letter = "L", side = 1, cx = VW / 2, cy = VH / 2 + 10;
+    const goal = t => POSES[letter].map(toSvg).map(([x, y], i) => [
+      cx + (x - 215) * side * SIZE + (reduceMotion ? 0 : Math.sin(t / 1500 + i) * 2),
+      cy + (y - 235) * SIZE + (reduceMotion ? 0 : Math.cos(t / 1700 + i * 1.7) * 2)]);
+    let pts = goal(0), last = 0;
+    const draw = t => {
+      const dt = Math.min(50, t - last); last = t;
+      pts = goal(t).map((g, i) => {
+        const ease = reduceMotion ? 1 : 1 - Math.exp(-dt / (TIPS.includes(i) ? FOLLOW * 1.35 : FOLLOW));   // fingertips trail behind a little
+        return [pts[i][0] + (g[0] - pts[i][0]) * ease, pts[i][1] + (g[1] - pts[i][1]) * ease];
+      });
+      render(pts, pts, letter, [VW, VH]);
+    };
+    const mark = () => bar.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === letter));
+    bar.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.l) letter = b.dataset.l; else { side = -side; b.setAttribute("aria-pressed", side < 0); }
+      mark(); if (reduceMotion) draw(0);
+    };
+    live.onpointermove = e => {
+      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      cx = Math.max(0, Math.min(VW, q.x)); cy = Math.max(0, Math.min(VH, q.y));
+      if (reduceMotion) draw(0);
+    };
+    const centre = () => { cx = VW / 2; cy = VH / 2 + 10; if (reduceMotion) draw(0); };
+    live.onpointerleave = centre;
+    const fit = () => {
+      if (!live.clientHeight) return;
+      VW = Math.max(400, VH * live.clientWidth / live.clientHeight);
+      svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+      centre();
+    };
+    const ro = new ResizeObserver(fit);
+    fit(); pts = goal(0); ro.observe(live); mark();
+    const stop = animate(draw);
+    return () => { stop(); ro.disconnect(); };
+  },
+
+  /* A real, small ant colony solving the travelling salesman problem */
+  route(live, bar) {
+    const ANTS = 14, ALPHA = 1, BETA = 3, EVAPORATION = .12, MAX = 32;
+    const MS_PER_CITY = 700;   // time an ant takes from one city to the next (higher is slower)
+    const START = [[.1,.4],[.22,.16],[.38,.34],[.52,.12],[.7,.22],[.86,.14],[.91,.45],[.75,.56],[.84,.82],[.63,.75],[.5,.55],[.44,.85],[.27,.74],[.12,.7]];
+    bar.innerHTML = `<div class="controls"><button class="small-btn" type="button" data-a="add">Add a city</button><button class="small-btn" type="button" data-a="reset">Start over</button></div>
+      <p>The ants try routes, and good ones leave a stronger trail. Click the map to add a city. <span class="readout"></span></p>`;
+    const readout = bar.querySelector(".readout");
+    let W = 1, H = 1, cities = START.map(c => [...c]), dist, trail, tours = [], best, round, began = 0;
+    const len = t => t.reduce((sum, c, i) => sum + dist[c][t[(i + 1) % t.length]], 0);
+    const at = i => [cities[i][0] * W, cities[i][1] * H];
+    function walk() {
+      const left = new Set(cities.keys()), tour = [Math.floor(Math.random() * cities.length)];
+      left.delete(tour[0]);
+      while (left.size) {
+        const from = tour[tour.length - 1], opts = [...left];
+        const w = opts.map(to => trail[from][to] ** ALPHA * (1 / dist[from][to]) ** BETA);
+        let pick = Math.random() * w.reduce((x, y) => x + y, 0), k = 0;
+        while (k < w.length - 1 && (pick -= w[k]) > 0) k++;
+        tour.push(opts[k]); left.delete(opts[k]);
+      }
+      return tour;
+    }
+    function learn() {
+      trail.forEach(row => row.forEach((_, j) => { row[j] *= 1 - EVAPORATION; }));
+      for (const t of tours) {
+        const l = len(t), amount = (W + H) / l;
+        if (!best || l < best.l) best = { t, l };
+        t.forEach((c, i) => { const n = t[(i + 1) % t.length]; trail[c][n] += amount; trail[n][c] += amount; });
+      }
+      round++;
+      readout.textContent = `Round ${round}, shortest route so far: ${Math.round(best.l)} px.`;
+    }
+    const send = () => { tours = Array.from({ length: ANTS }, walk); };
+    function restart() {
+      dist = cities.map((_, i) => cities.map((_, j) => Math.max(1, Math.hypot(at(i)[0] - at(j)[0], at(i)[1] - at(j)[1]))));
+      trail = cities.map(() => cities.map(() => 1));
+      best = null; round = 0; began = 0; send();
+      learn(); send();       // one quick round, so there is a route to look at straight away
+      if (reduceMotion) { for (let i = 1; i < 40; i++) { learn(); send(); } draw(0); }
+    }
+    const view = fitCanvas(live, (w, h) => { W = w; H = h; restart(); }), ctx = view.ctx;
+    function draw(t) {
+      if (!dist) return;
+      if (!reduceMotion) {
+        if (!began) began = t;
+        if (t - began > MS_PER_CITY * cities.length) { learn(); send(); began = t; }
+      }
+      const progress = Math.min(1, (t - began) / (MS_PER_CITY * cities.length));
+      ctx.clearRect(0, 0, W, H);
+      const top = Math.max(...trail.flat());
+      ctx.lineWidth = 2;
+      for (let i = 0; i < cities.length; i++) for (let j = i + 1; j < cities.length; j++) {
+        ctx.strokeStyle = `rgba(${accentRGB},${.04 + .3 * trail[i][j] / top})`;
+        ctx.beginPath(); ctx.moveTo(...at(i)); ctx.lineTo(...at(j)); ctx.stroke();
+      }
+      if (best) {
+        ctx.strokeStyle = `rgb(${accentRGB})`; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+        ctx.beginPath(); best.t.forEach(c => ctx.lineTo(...at(c))); ctx.closePath(); ctx.stroke();
+      }
+      ctx.fillStyle = "#ffb9a4";
+      if (!reduceMotion) for (const tour of tours) {
+        const pos = progress * tour.length, i = Math.min(tour.length - 1, Math.floor(pos)), f = Math.min(1, pos - i);
+        const a = at(tour[i]), b = at(tour[(i + 1) % tour.length]);
+        ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 3.5, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "#f8efec";
+      cities.forEach((_, i) => { ctx.beginPath(); ctx.arc(...at(i), 7, 0, 7); ctx.fill(); });
+    }
+    const add = (x, y) => { if (cities.length < MAX) { cities.push([x, y]); restart(); } };
+    live.style.cursor = "crosshair";
+    live.onclick = e => { const b = live.getBoundingClientRect(); add((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); };
+    bar.onclick = e => {
+      const a = e.target.dataset.a;
+      if (a === "add") add(.06 + Math.random() * .88, .08 + Math.random() * .84);
+      if (a === "reset") { cities = START.map(c => [...c]); restart(); }
+    };
+    view.start();
+    const stop = animate(draw);
+    return () => { stop(); view.stop(); };
+  },
+
+  /* A pixel rose and a small terminal with fixed answers */
+  terminal(live, bar, project) {
+    live.innerHTML = `<div class="terminal"><svg viewBox="-60 -25 237 237" aria-hidden="true">${roseRects()}</svg>
+      <div class="screen"><div class="log" role="log" tabindex="0" aria-label="Terminal output"></div><form><label for="cmd">&gt;</label><input id="cmd" aria-label="Type a command" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="type help"></form></div></div>`;
+    bar.innerHTML = `<p>A small demo with fixed answers. It is not connected to Gemini. Move over the rose to scatter its petals.</p>`;
+    const svg = live.querySelector("svg"), log = live.querySelector(".log"), form = live.querySelector("form"), input = live.querySelector("input");
+    const petals = [...svg.querySelectorAll("rect")].map(el => ({ el, x: +el.getAttribute("x"), y: +el.getAttribute("y"), dx: 0, dy: 0, vx: 0, vy: 0 }));
+    let mouse = null, timer = 0, finish = null;
+    const burst = () => petals.forEach(p => { p.vx = (Math.random() - .5) * 26; p.vy = (Math.random() - .5) * 26; });
+    const print = (text, cls) => {
+      clearInterval(timer);
+      if (finish) finish();                    // complete the previous line first
+      const line = log.appendChild(document.createElement("div"));
+      if (cls) line.className = cls;
+      const done = () => { clearInterval(timer); line.textContent = text; log.scrollTop = log.scrollHeight; finish = null; };
+      if (cls || reduceMotion) return done();
+      let n = 0; finish = done;
+      timer = setInterval(() => {
+        line.textContent = text.slice(0, n += 2); log.scrollTop = log.scrollHeight;
+        if (n >= text.length) done();
+      }, 22);
+    };
+    const answers = {
+      help: () => "Commands: about, tech, rose, clear",
+      about: () => project.summary || project.description,
+      tech: () => (project.tech || []).join(", "),
+      rose: () => { burst(); return "A rose for you."; },
+      hello: () => "Hello. Type help to see what I can do here.",
+    };
+    answers.hi = answers.hello;
+    form.onsubmit = e => {
+      e.preventDefault();
+      const cmd = input.value.trim(), key = cmd.toLowerCase(); input.value = "";
+      if (!cmd) return;
+      if (key === "clear") { clearInterval(timer); finish = null; log.textContent = ""; return; }
+      print("> " + cmd, "you");
+      print(Object.hasOwn(answers, key) ? answers[key]() : "This demo only knows a few commands. Type help to see them.");
+    };
+    live.querySelector(".screen").onclick = () => { if (!String(getSelection())) input.focus({ preventScroll: true }); };
+    svg.onpointermove = e => { mouse = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); };
+    svg.onpointerleave = () => { mouse = null; };
+    print('Hello, I\'m Rose. Type "help" to begin.');
+    const stop = animate(t => {
+      if (reduceMotion) return;
+      for (const p of petals) {
+        const sway = Math.sin(t / 900) * (187 - p.y) * .05;
+        if (mouse) {
+          const ax = p.x + p.dx + 7 - mouse.x, ay = p.y + p.dy + 7 - mouse.y, d = Math.hypot(ax, ay) || 1;
+          if (d < 46) { p.vx += ax / d * (46 - d) * .06; p.vy += ay / d * (46 - d) * .06; }
+        }
+        p.vx = (p.vx - p.dx * .03) * .88; p.vy = (p.vy - p.dy * .03) * .88;
+        p.dx += p.vx; p.dy += p.vy;
+        p.el.setAttribute("transform", `translate(${(p.dx + sway).toFixed(2)} ${p.dy.toFixed(2)})`);
+      }
+    });
+    return () => { stop(); clearInterval(timer); };
+  },
+
+  /* Used by projects without a "visual": the first letter, built from dots that avoid the cursor */
+  initial(live, bar, project) {
+    bar.innerHTML = `<p>Move over the letter to push its dots around.</p>`;
+    let dots = [], mouse = null, W = 1, H = 1;
+    const view = fitCanvas(live, (w, h) => {
+      W = w; H = h; dots = [];
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      x.font = `800 ${H * .85}px "Bricolage Grotesque", "Segoe UI", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText([...String(project.title || "?")][0], W / 2, H / 2);
+      const data = x.getImageData(0, 0, c.width, c.height);
+      for (let py = 5; py < data.height; py += 10) for (let px = 5; px < data.width; px += 10)
+        if (data.data[(py * data.width + px) * 4 + 3] > 128) dots.push({ x: px, y: py, hx: px, hy: py, vx: 0, vy: 0 });
+      if (reduceMotion) draw();
+    }), ctx = view.ctx;
+    function draw() {
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = `rgb(${accentRGB})`;
+      for (const p of dots) {
+        if (mouse) {
+          const ax = p.x - mouse[0], ay = p.y - mouse[1], d = Math.hypot(ax, ay) || 1;
+          if (d < 90) { p.vx += ax / d * (90 - d) * .05; p.vy += ay / d * (90 - d) * .05; }
+        }
+        p.vx = (p.vx + (p.hx - p.x) * .03) * .88; p.vy = (p.vy + (p.hy - p.y) * .03) * .88;
+        p.x += p.vx; p.y += p.vy;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 7); ctx.fill();
+      }
+    }
+    if (!reduceMotion) {
+      live.onpointermove = e => { const b = live.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; };
+      live.onpointerleave = () => { mouse = null; };
+    }
+    view.start();
+    const stop = animate(draw);
+    return () => { stop(); view.stop(); };
+  },
+};
+
+/* ---------- Project pages: index.html#project/<project-name> ---------- */
+(() => {
+  const home = $("home"), page = $("project-page"), homeTitle = document.title;
+  let stopDemo = null, open = -1;
+
+  function showProject(i) {
+    const p = DATA.projects[i], next = (i + 1) % DATA.projects.length;
+    const date = d => d ? esc(d) : "\u2013";
+    page.innerHTML = `
+      <a class="back" href="#projects">Back to projects</a>
+      <h1 tabindex="-1">${esc(p.title)}</h1>
+      <div class="stage"><div class="live"></div><div class="live-bar"></div></div>
+      <div class="about">
+        <div class="summary">
+          <h2>About this project</h2>
+          ${String(p.summary || p.description || "").split(/\n\s*\n/).map(t => `<p>${esc(t.trim())}</p>`).join("")}
+          ${p.link ? `<div class="actions">${projectLink(p, "btn primary")}</div>` : ""}
+        </div>
+        <dl class="details">
+          <div><dt>Started</dt><dd>${date(p.start)}</dd></div>
+          <div><dt>Finished</dt><dd>${date(p.finish)}</dd></div>
+          <div><dt>Built with</dt><dd><ul class="tech">${each(p.tech, t => `<li>${esc(t)}</li>`)}</ul></dd></div>
+        </dl>
+      </div>
+      ${next !== i ? `<p class="next">Next project <a href="#project/${slugs[next]}">${esc(DATA.projects[next].title)}</a></p>` : ""}`;
+    home.hidden = true; page.hidden = false;
+    page.style.animation = "none"; page.offsetWidth; page.style.animation = "";   // replay the entrance
+    document.title = `${p.title} | ${DATA.name}`;
+    scrollTo({ top: 0, behavior: "instant" });
+    page.querySelector("h1").focus({ preventScroll: true });
+    const kind = Object.hasOwn(DEMOS, p.visual || "") ? p.visual : "initial";
+    stopDemo = DEMOS[kind](page.querySelector(".live"), page.querySelector(".live-bar"), p);
+    open = i;
+  }
+
+  function route() {
+    const hash = location.hash;
+    if (hash === "#main") return;                      // the "Skip to content" link
+    const i = hash.startsWith("#project/") ? slugs.indexOf(hash.slice(9)) : -1;
+    if (i === open) return;
+    if (stopDemo) { stopDemo(); stopDemo = null; }
+    if (i >= 0) return showProject(i);
+
+    const from = open; open = -1;
+    page.hidden = true; page.innerHTML = ""; home.hidden = false; document.title = homeTitle;
+    // Coming back: return to the card that was opened, or to the section that was clicked
+    const card = document.querySelectorAll(".card")[from];
+    if (hash === "" || hash === "#projects") {
+      card.classList.add("in");
+      card.scrollIntoView({ block: "center", behavior: "instant" });
+      card.querySelector(".card-open").focus({ preventScroll: true });
+    } else {
+      const target = document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: "instant" });
+    }
+  }
+  addEventListener("hashchange", route);
+  route();
+})();
+
+/* ---------- Background: a field of dots with slow waves of colour ---------- */
+(() => {
+  const canvas = $("bg"), ctx = canvas.getContext("2d"), GAP = 32;
+  let W = 0, H = 0, last = 0;
+  function paint(t) {
+    const s = t / 1000 * 1.7;   // background speed: raise 1.7 to go faster, lower it to slow down
+    ctx.clearRect(0, 0, W, H);
+    for (let y = GAP / 2; y < H; y += GAP) {
+      for (let x = GAP / 2; x < W; x += GAP) {
+        const v = Math.sin(x * .0045 + s * .28) + Math.sin(y * .006 - s * .22 + x * .002) + Math.sin((x + y) * .0032 + s * .17);
+        const a = Math.max(0, v / 3);
+        ctx.fillStyle = `rgba(${accentRGB},${.05 + a * a * .42})`;
+        const r = .9 + a * 1.2;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+  }
+  function resize() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * ratio; canvas.height = H * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    paint(last);
+  }
+  addEventListener("resize", resize);
+  resize();
+  if (!reduceMotion) requestAnimationFrame(function loop(t) {
+    if (t - last > 33) { last = t; paint(t); }   // about 30 frames a second is enough
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
